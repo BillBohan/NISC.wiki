@@ -1,0 +1,3 @@
+#NISC Wiki
+##The origin of NISC
+I was interested by the article [The ultimate RISC](http://dl.acm.org/citation.cfm?id=48683) in the ACM SIGARCH Computer Architecture News in June of 1988. If you don't have access to that you can read it [here](http://homepage.divms.uiowa.edu/~jones/arch/risc/). I liked the simplicity, the elimination of the need for instruction decoding but was concerned that it would take so many instructions to accomplish what a CISC could do in few instructions. As time passed, I thought of ways to make it more efficient with more powerful functions triggered simply by writing to them.
