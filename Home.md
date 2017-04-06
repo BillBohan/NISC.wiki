@@ -15,6 +15,7 @@ and mapped the PC, ALU, and accumulator to the high end of memory. I changed the
 - 4: M(DAR) := TMP;  
   
 and mapped the PC and all other registers into low memory.  
+
 I liked the idea of putting the PC in low memory so I made it location 0. When I designed NISC5 (32 bit) I had a 74181 style ALU with registers for A and B inputs and a register to hold the control code. I read the flags directly from the ALU. This was very inefficient and was difficult to do an add with carry. NISC6 now has separate locations which, when written, perform the various operations on the accumulator. It is much more efficient and add with carry has no penalty.
 
 With the processor locations mapped into low memory that leaves high memory as the logical choice for bootstrap ROM code. I realized that if Reset loaded all 1s into the PC then the first instruction's Source Address would be fetched from the last location in ROM. Then the Destination Address would be fetched from address 0 which is the PC itself and holds 0 at that time and makes the PC the Destination. Thus the last location in ROM must be a pointer to a location which holds the address of the start of code. It's doubly indirect that way. The first instruction executed is a Jump to the start of code.
