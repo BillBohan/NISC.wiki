@@ -6,10 +6,10 @@ The original design had 3 registers: PC, Addr, and Temp. The sequence was
 - 1: addr := M(PC); PC := PC + 1;
 - 2: temp := M(addr);
 - 3: addr := M(PC); PC := PC + 1;
-- 4: M(addr) := temp;
+- 4: M(addr) := temp;  
 and mapped the PC, ALU, and accumulator to the high end of memory.  
 I liked the idea of putting the PC in low memory so I made it location 0. When I designed NISC5 (32 bit) I had a 74181 style ALU with registers for A and B inputs and a register to hold the control code. I read the flags directly from the ALU. This was very inefficient and was difficult to do an add with carry. NISC6 now has separate locations which, when written, perform the various operations on the accumulator. It is much more efficient and add with carry has no penalty.
 
-With the processor locations mapped into low memory that leaves high memory as the logical choice for bootstrap ROM code. I realized that if Reset loaded all 1s into the PC the first instruction's Source Address would be fetched from the last location in ROM. Then the Destination Address would be fetched from the PC itself which held 0 and which made it the Destination. Thus the last location in ROM must be a pointer to a location which holds the address of the start of code. It's doubly indirect that way.
+With the processor locations mapped into low memory that leaves high memory as the logical choice for bootstrap ROM code. I realized that if Reset loaded all 1s into the PC then the first instruction's Source Address would be fetched from the last location in ROM. Then the Destination Address would be fetched from address 0 which is the PC itself and holds 0 at that time and makes the PC the Destination. Thus the last location in ROM must be a pointer to a location which holds the address of the start of code. It's doubly indirect that way.
 
 I decided to have both a Source Address Register and a Destination Address Register for a couple of reasons. One was because I wanted to fetch both Source Address and Destination Address before moving the data. This allows immediate data to follow the Destination Address rather than coming between Source and Destination Addresses. The other reason for having both register is to allow block operations, repeated reads and writes without having to reload Source and Destination Addresses.
