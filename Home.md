@@ -7,6 +7,7 @@ The original design had 3 registers: PC, Addr, and Temp. The sequence was
 - 2: temp := M(addr);
 - 3: addr := M(PC); PC := PC + 1;
 - 4: M(addr) := temp;  
+  
 and mapped the PC, ALU, and accumulator to the high end of memory.  
 I liked the idea of putting the PC in low memory so I made it location 0. When I designed NISC5 (32 bit) I had a 74181 style ALU with registers for A and B inputs and a register to hold the control code. I read the flags directly from the ALU. This was very inefficient and was difficult to do an add with carry. NISC6 now has separate locations which, when written, perform the various operations on the accumulator. It is much more efficient and add with carry has no penalty.
 
