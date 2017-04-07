@@ -43,4 +43,10 @@ Finally I had to decide which stack to use as the system stack. I am used to sta
 
 I like random numbers and frequently use pseudorandom number generators. I like LFSRs (Linear Feedback Shift Registers) for generating pseudorandom numbers especially the ones which only need one XOR gate in the feedback loop. For this design I looked at an application note from Xilinx which listed taps for various length shift registers up to 168 bits in length. I picked 168 for the length and made the lowest 64 bits accessible. Because it is simple to determine what multiple bits of feedback will be at once, I fed back 64 bits at a time on every clock cycle. Anyone who wants to replace this part of the design with their own circuit should have no problem doing so.
 
+I thought a counter which counts clock cycles might be handy so I added one. It counts up on every clock cycle after reset. Reset clears it.  
+
+I considered whether I wanted to be able to seed the random number generator or set the counter to a given value and decided against it. This left two locations with undefined write behavior. I thought about what functions would be useful that would require only a write and didn't need to be read back. I decided to make a relative Jump and relative Call function. Whatever is written to these locations is added to the AP in an unsigned add with the carry ignored. For the Call, the previous AP is pushed to the stack before being overwritten. The Jump simply replaces the AP.  
+
+I am used to working with processors with registers so I added 16 Working Registers. For a while I wondered whether they were needed because RAM could also be used in a similar manner. It occurred to me that the difference between these registers and RAM is that RAM can generate Wait states and these registers never will.  
+
 
