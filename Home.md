@@ -16,7 +16,13 @@ and mapped the PC, ALU, and accumulator to the high end of memory. I changed the
   
 and mapped the PC and all other registers into low memory.  
 
-I liked the idea of putting the PC in low memory so I made it location 0. When I designed NISC5 (32 bit) I had a 74181 style ALU with registers for A and B inputs and a register to hold the control code. I read the flags directly from the ALU. This was very inefficient and was difficult to do an add with carry. NISC6 now has separate locations which, when written, perform the various operations on the accumulator. It is much more efficient and add with carry has no penalty.
+I liked the idea of putting the PC in low memory so I made it location 0. I think I may have read a paper where this was done. I try to read any papers I find about Single Instruction Set Computers, especially Move machines. When I designed NISC5 (32 bit) I had a 74181 style ALU with registers for A and B inputs and a register to hold the control code. I read the flags directly from the ALU. This was very inefficient and was difficult to do an add with carry. NISC6 now has separate locations which, when written, perform the various operations on the accumulator. It is much more efficient and add with carry has no penalty. It also allowed me to have locations to read with more information about the contents of the accumulator.  
+
+Many processors use byte addressing even though they may be 16, 32, or 64 bit architectures. That requires incrementing by 2, 4, or 8 to get the next data. I decided to not use byte addressing. Memory consists of 64 Bit Words in this design. Incrementing an address by 1 gives the next 64 Bits.  
+
+It is possible to design a processor with unequal data and address sizes. If the data size is twice the address size it allows fetching both Source and Destination Addresses in a single cycle. Half the word of immediate data is unused. If the data size is half the address size then two cycles are needed to fetch an address. It is possible to use this design in that way by using a bus interface unit which generates a Wait signal until both half-Words are read or written. It's also possible to use a data size one quarter or one eighth the address size in a similar manner. Thus it is possible to attach a byte-wide memory to this processor.
+
+I have seen Harvard architectures with separate code and data space which allows fetching the next instruction while reading and writing data. Although it would nearly double the speed, there must be special provision made for loading program memory and the instruction fetched when executing a Jump or Call instruction would need to be invalidated or would have to be a NOP (No Operation) instruction. I decided to make this a Von Neuman architecture with a single combined program and data memory due to its simplicity.
 
 With the processor locations mapped into low memory that leaves high memory as the logical choice for bootstrap ROM code. I realized that if Reset loaded all 1s into the PC then the first instruction's Source Address would be fetched from the last location in ROM. Then the Destination Address would be fetched from address 0 which is the PC itself and holds 0 at that time and makes the PC the Destination. Thus the last location in ROM must be a pointer to a location which holds the address of the start of code. It's doubly indirect that way. The first instruction executed is a Jump to the start of code.
 
@@ -49,4 +55,13 @@ I considered whether I wanted to be able to seed the random number generator or 
 
 I am used to working with processors with registers so I added 16 Working Registers. For a while I wondered whether they were needed because RAM could also be used in a similar manner. It occurred to me that the difference between these registers and RAM is that RAM can generate Wait states and these registers never will.  
 
+Because not all data will be 64 Bits it will be necessary to be able to extract smaller size data from a Word. I added a CHOP register for packing and unpacking smaller data sizes. There is only one register but it is possible to read or write a part of that register by using other locations. The CHOP register itself is simply a read/write register. Because of the number of ways it may be subdivided there was one extra location to make the block a power of two. I decided to make the location following CHOP an indirect reference to memory.  
+The next two locations are 32-Bit half words, low and high.  
+The next four locations are 16-Bit quarter words, low to high.  
+The next eight locations are Bytes.  
+The next sixteen locations are Nibbles.  
+The next 32 locations are Pairs of Bits.  
+The final 64 locations are individual Bits.  
+Whenever any of these locations are read, the data is always in the low bit or bits of the word which is read. The high bits of the word will all be zeroes.  
+Whenever any of these locations are written, only the low bit or bits will be written. The high bits written do not matter.  
 
