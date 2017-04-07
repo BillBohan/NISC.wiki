@@ -31,10 +31,14 @@ The interrupts are not fully thought out at this time. The interrupt controller 
 Jump instructions are easy. You just load the AP with the target address. I wanted to be able to specify the target address easily and also a way to provide immediate data. I made address 1 read from the location where AP points and increment AP. It made little sense to write to the location where AP points. I also wanted to be able to do a Call instruction. I made a write to location 1 actually write to AP and push AP's previous contents onto the stack.  
 
 Since I was doing call instructions that meant I needed to have a stack. Stacks are very useful and most processors have a stack in RAM and a stack pointer in the processor. I decided to make it possible to have a bunch of stacks. I chose addresses A0 through AF for my stack pointers. Sixteen stacks may be excessive but it is better to have more than needed instead of not having enough. I also wanted to be able to write indirectly, i.e. to write to an address held in a processor register so I made locations B0 to BF write to the locations pointed to by A0 to AF. Stacks can fill upward or downward in memory and the increment  or decrement may be before or after the write. I decided to allow any stack to run in any combination.  
-An upward filling stack which preincrements before write must postdecrement after read. Locations C0 to CF do this using A0 to AF as stack pointers.  
-An upward filling stack which postincrements after write must predecrement before read. Locations D0 to DF do this using A0 to AF as stack pointers.  
-A downward filling stack which predecrements before write must postincrement after read. Locations E0 to EF do this using A0 to AF as stack pointers.  
-A downward filling stack which postdecrements after write must preincrement before read. Locations F0 to FF do this using A0 to AF as stack pointers.  
+An upward filling stack which preincrements before write must postdecrement after read.  
+Locations C0 to CF do this using A0 to AF as stack pointers.  
+An upward filling stack which postincrements after write must predecrement before read.  
+Locations D0 to DF do this using A0 to AF as stack pointers.  
+A downward filling stack which predecrements before write must postincrement after read.  
+Locations E0 to EF do this using A0 to AF as stack pointers.  
+A downward filling stack which postdecrements after write must preincrement before read.  
+Locations F0 to FF do this using A0 to AF as stack pointers.  
 Finally I had to decide which stack to use as the system stack. I am used to stacks which work like the last kind so I chose FF as the system stack because it was easy to remember. Even though it makes BF, CF, DF, and EF mostly useless it still seems OK.  
 
 I like random numbers and frequently use pseudorandom number generators. I like LFSRs (Linear Feedback Shift Registers) for generating pseudorandom numbers especially the ones which only need one XOR gate in the feedback loop. For this design I looked at an application note from Xilinx which listed taps for various length shift registers up to 168 bits in length. I picked 168 for the length and made the lowest 64 bits accessible. Because it is simple to determine what multiple bits of feedback will be at once, I fed back 64 bits at a time on every clock cycle. Anyone who wants to replace this part of the design with their own circuit should have no problem doing so.
